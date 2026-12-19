@@ -64,9 +64,9 @@ class SettingsTab extends StatelessWidget {
   Widget build(BuildContext context) {
     return ViewModelBuilder(
       provider: (ref) => settingsTabControllerProvider,
-      builder: (context, vm) {
+      builder: (context, _) {
         final ref = context.ref;
-        final pages = SettingsDetailType.values.where((type) => type != SettingsDetailType.send || vm.advanced);
+        const pages = SettingsDetailType.values;
         return ResponsiveListView(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
           children: [
@@ -102,30 +102,6 @@ class SettingsTab extends StatelessWidget {
                 ),
               );
             }),
-            const SizedBox(height: 8),
-            Card(
-              margin: EdgeInsets.zero,
-              child: Padding(
-                padding: const EdgeInsets.only(left: 20, right: 8, top: 8, bottom: 8),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        t.settingsTab.advancedSettings,
-                        style: Theme.of(context).textTheme.titleMedium,
-                      ),
-                    ),
-                    Switch(
-                      value: vm.advanced,
-                      onChanged: (b) async {
-                        vm.onTapAdvanced(b);
-                        await ref.notifier(settingsProvider).setAdvancedSettingsEnabled(b);
-                      },
-                    ),
-                  ],
-                ),
-              ),
-            ),
             const SizedBox(height: 32),
             const LocalSendLogo(withText: false, size: 72),
             const SizedBox(height: 8),
@@ -237,7 +213,7 @@ class SettingsDetailPage extends StatelessWidget {
                   ),
 
                   /// Wayland does window position handling, so there's no need for it. See [https://github.com/localsend/localsend/issues/544]
-                  if (vm.advanced && checkPlatformIsNotWaylandDesktop())
+                  if (checkPlatformIsNotWaylandDesktop())
                     _BooleanEntry(
                       label: defaultTargetPlatform == TargetPlatform.windows
                           ? t.settingsTab.general.saveWindowPlacementWindows
@@ -277,14 +253,14 @@ class SettingsDetailPage extends StatelessWidget {
                       ),
                     ),
                   ],
-                  if (vm.advanced && checkPlatform([TargetPlatform.windows])) ...[
+                  if (checkPlatform([TargetPlatform.windows])) ...[
                     _BooleanEntry(
                       label: t.settingsTab.general.showInContextMenu,
                       value: vm.showInContextMenu,
                       onChanged: (_) => vm.onToggleShowInContextMenu(context),
                     ),
                   ],
-                  if (vm.advanced && checkPlatform([TargetPlatform.linux])) ...[
+                  if (checkPlatform([TargetPlatform.linux])) ...[
                     _BooleanEntry(
                       label: t.settingsTab.general.softwareRendering,
                       description: t.settingsTab.general.softwareRenderingDescription,
@@ -413,22 +389,21 @@ class SettingsDetailPage extends StatelessWidget {
                     await ref.notifier(settingsProvider).setSaveToHistory(b);
                   },
                 ),
-                if (vm.advanced)
-                  _BooleanEntry(
-                    label: t.settingsTab.receive.verifyChecksums,
-                    value: vm.settings.verifyChecksums,
-                    onChanged: (b) async {
-                      await ref.notifier(settingsProvider).setVerifyChecksums(b);
+                _BooleanEntry(
+                  label: t.settingsTab.receive.verifyChecksums,
+                  value: vm.settings.verifyChecksums,
+                  onChanged: (b) async {
+                    await ref.notifier(settingsProvider).setVerifyChecksums(b);
 
-                      // The checksums are verified by the Rust server, so it needs a restart.
-                      if (ref.read(serverProvider) != null) {
-                        await ref.notifier(serverProvider).restartServerFromSettings();
-                      }
-                    },
-                  ),
+                    // The checksums are verified by the Rust server, so it needs a restart.
+                    if (ref.read(serverProvider) != null) {
+                      await ref.notifier(serverProvider).restartServerFromSettings();
+                    }
+                  },
+                ),
               ],
             ),
-            if (type == SettingsDetailType.send && vm.advanced) _SettingsSection(
+            if (type == SettingsDetailType.send) _SettingsSection(
               children: [
                 _BooleanEntry(
                   label: t.settingsTab.send.shareViaLinkAutoAccept,
@@ -550,96 +525,89 @@ class SettingsDetailPage extends StatelessWidget {
                     ],
                   ),
                 ),
-                if (vm.advanced)
-                  _SettingsEntry(
-                    label: t.settingsTab.network.deviceType,
-                    child: CustomDropdownButton<DeviceType>(
-                      value: vm.deviceInfo.deviceType,
-                      items: DeviceType.values.map((type) {
-                        return DropdownMenuItem(
-                          value: type,
-                          alignment: Alignment.center,
-                          child: Icon(type.icon),
-                        );
-                      }).toList(),
-                      onChanged: (type) async {
-                        await ref.notifier(settingsProvider).setDeviceType(type);
-                      },
-                    ),
-                  ),
-                if (vm.advanced)
-                  _SettingsEntry(
-                    label: t.settingsTab.network.deviceModel,
-                    child: TextFieldTv(
-                      name: t.settingsTab.network.deviceModel,
-                      controller: vm.deviceModelController,
-                      onChanged: (s) async {
-                        await ref.notifier(settingsProvider).setDeviceModel(s);
-                      },
-                    ),
-                  ),
-                if (vm.advanced)
-                  _SettingsEntry(
-                    label: t.settingsTab.network.port,
-                    child: TextFieldTv(
-                      name: t.settingsTab.network.port,
-                      controller: vm.portController,
-                      onChanged: (s) async {
-                        final port = int.tryParse(s);
-                        if (port != null) {
-                          await ref.notifier(settingsProvider).setPort(port);
-                        }
-                      },
-                    ),
-                  ),
-                if (vm.advanced)
-                  _ButtonEntry(
-                    label: t.settingsTab.network.network,
-                    buttonLabel: switch (vm.settings.networkWhitelist != null || vm.settings.networkBlacklist != null) {
-                      true => t.settingsTab.network.networkOptions.filtered,
-                      false => t.settingsTab.network.networkOptions.all,
-                    },
-                    onTap: () async {
-                      await context.push(() => const NetworkInterfacesPage());
+                _SettingsEntry(
+                  label: t.settingsTab.network.deviceType,
+                  child: CustomDropdownButton<DeviceType>(
+                    value: vm.deviceInfo.deviceType,
+                    items: DeviceType.values.map((type) {
+                      return DropdownMenuItem(
+                        value: type,
+                        alignment: Alignment.center,
+                        child: Icon(type.icon),
+                      );
+                    }).toList(),
+                    onChanged: (type) async {
+                      await ref.notifier(settingsProvider).setDeviceType(type);
                     },
                   ),
-                if (vm.advanced)
-                  _SettingsEntry(
-                    label: t.settingsTab.network.discoveryTimeout,
-                    child: TextFieldTv(
-                      name: t.settingsTab.network.discoveryTimeout,
-                      controller: vm.timeoutController,
-                      onChanged: (s) async {
-                        final timeout = int.tryParse(s);
-                        if (timeout != null) {
-                          await ref.notifier(settingsProvider).setDiscoveryTimeout(timeout);
-                        }
-                      },
-                    ),
+                ),
+                _SettingsEntry(
+                  label: t.settingsTab.network.deviceModel,
+                  child: TextFieldTv(
+                    name: t.settingsTab.network.deviceModel,
+                    controller: vm.deviceModelController,
+                    onChanged: (s) async {
+                      await ref.notifier(settingsProvider).setDeviceModel(s);
+                    },
                   ),
-                if (vm.advanced)
-                  _BooleanEntry(
-                    label: t.settingsTab.network.encryption,
-                    value: vm.settings.https,
-                    onChanged: (b) async {
-                      final old = vm.settings.https;
-                      await ref.notifier(settingsProvider).setHttps(b);
-                      if (old && !b && context.mounted) {
-                        await EncryptionDisabledNotice.open(context);
+                ),
+                _SettingsEntry(
+                  label: t.settingsTab.network.port,
+                  child: TextFieldTv(
+                    name: t.settingsTab.network.port,
+                    controller: vm.portController,
+                    onChanged: (s) async {
+                      final port = int.tryParse(s);
+                      if (port != null) {
+                        await ref.notifier(settingsProvider).setPort(port);
                       }
                     },
                   ),
-                if (vm.advanced)
-                  _SettingsEntry(
-                    label: t.settingsTab.network.multicastGroup,
-                    child: TextFieldTv(
-                      name: t.settingsTab.network.multicastGroup,
-                      controller: vm.multicastController,
-                      onChanged: (s) async {
-                        await ref.notifier(settingsProvider).setMulticastGroup(s);
-                      },
-                    ),
+                ),
+                _ButtonEntry(
+                  label: t.settingsTab.network.network,
+                  buttonLabel: switch (vm.settings.networkWhitelist != null || vm.settings.networkBlacklist != null) {
+                    true => t.settingsTab.network.networkOptions.filtered,
+                    false => t.settingsTab.network.networkOptions.all,
+                  },
+                  onTap: () async {
+                    await context.push(() => const NetworkInterfacesPage());
+                  },
+                ),
+                _SettingsEntry(
+                  label: t.settingsTab.network.discoveryTimeout,
+                  child: TextFieldTv(
+                    name: t.settingsTab.network.discoveryTimeout,
+                    controller: vm.timeoutController,
+                    onChanged: (s) async {
+                      final timeout = int.tryParse(s);
+                      if (timeout != null) {
+                        await ref.notifier(settingsProvider).setDiscoveryTimeout(timeout);
+                      }
+                    },
                   ),
+                ),
+                _BooleanEntry(
+                  label: t.settingsTab.network.encryption,
+                  value: vm.settings.https,
+                  onChanged: (b) async {
+                    final old = vm.settings.https;
+                    await ref.notifier(settingsProvider).setHttps(b);
+                    if (old && !b && context.mounted) {
+                      await EncryptionDisabledNotice.open(context);
+                    }
+                  },
+                ),
+                _SettingsEntry(
+                  label: t.settingsTab.network.multicastGroup,
+                  child: TextFieldTv(
+                    name: t.settingsTab.network.multicastGroup,
+                    controller: vm.multicastController,
+                    onChanged: (s) async {
+                      await ref.notifier(settingsProvider).setMulticastGroup(s);
+                    },
+                  ),
+                ),
                 AnimatedCrossFade(
                   crossFadeState: vm.settings.port != defaultPort ? CrossFadeState.showSecond : CrossFadeState.showFirst,
                   duration: const Duration(milliseconds: 200),
