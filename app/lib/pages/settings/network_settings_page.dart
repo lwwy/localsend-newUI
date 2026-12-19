@@ -185,7 +185,10 @@ class NetworkSettingsPage extends StatelessWidget {
                 label: t.settingsTab.network.network,
                 buttonLabel: '',
                 onTap: () async {
-                  await context.push(() => const NetworkInterfacesPage());
+                  await context.push(
+                    () => const NetworkInterfacesPage(),
+                    transition: RouterinoTransition.fade(const Duration(milliseconds: 180)),
+                  );
                 },
               ),
               SettingsEntry(

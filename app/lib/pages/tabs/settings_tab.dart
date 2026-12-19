@@ -36,17 +36,26 @@ class SettingsTab extends StatelessWidget {
             ButtonEntry(
               label: t.settingsTab.receive.title,
               buttonLabel: '',
-              onTap: () => context.push(() => const ReceiveSettingsPage()),
+              onTap: () => context.push(
+                () => const ReceiveSettingsPage(),
+                transition: RouterinoTransition.fade(const Duration(milliseconds: 180)),
+              ),
             ),
             ButtonEntry(
               label: t.settingsTab.send.title,
               buttonLabel: '',
-              onTap: () => context.push(() => const SendSettingsPage()),
+              onTap: () => context.push(
+                () => const SendSettingsPage(),
+                transition: RouterinoTransition.fade(const Duration(milliseconds: 180)),
+              ),
             ),
             ButtonEntry(
               label: t.settingsTab.network.title,
               buttonLabel: '',
-              onTap: () => context.push(() => const NetworkSettingsPage()),
+              onTap: () => context.push(
+                () => const NetworkSettingsPage(),
+                transition: RouterinoTransition.fade(const Duration(milliseconds: 180)),
+              ),
             ),
             const SizedBox(height: 20),
             const LocalSendLogo(withText: true),
