@@ -36,6 +36,10 @@ Future<void> main(List<String> args) async {
     return;
   }
 
+  if (checkPlatform([TargetPlatform.android, TargetPlatform.iOS])) {
+    Routerino.transition = RouterinoTransition.cupertino;
+  }
+
   runApp(
     RefenaScope.withContainer(
       container: container,

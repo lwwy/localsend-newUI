@@ -26,7 +26,6 @@ import 'package:localsend_app/widget/dialogs/quick_save_from_favorites_notice.da
 import 'package:localsend_app/widget/dialogs/quick_save_notice.dart';
 import 'package:localsend_app/widget/dialogs/text_field_tv.dart';
 import 'package:localsend_app/widget/dialogs/text_field_with_actions.dart';
-import 'package:localsend_app/widget/labeled_checkbox.dart';
 import 'package:localsend_app/widget/local_send_logo.dart';
 import 'package:localsend_app/widget/responsive_list_view.dart';
 import 'package:localsend_app/widget/tv_focus_ring.dart';
@@ -35,6 +34,28 @@ import 'package:localsend_isolates/model/device.dart';
 import 'package:refena_flutter/refena_flutter.dart';
 import 'package:routerino/routerino.dart';
 import 'package:url_launcher/url_launcher.dart';
+
+enum SettingsDetailType {
+  general(Icons.tune),
+  receive(Icons.download_outlined),
+  send(Icons.upload_outlined),
+  network(Icons.lan_outlined),
+  other(Icons.more_horiz);
+
+  const SettingsDetailType(this.icon);
+
+  final IconData icon;
+
+  String get title {
+    return switch (this) {
+      SettingsDetailType.general => t.settingsTab.general.title,
+      SettingsDetailType.receive => t.settingsTab.receive.title,
+      SettingsDetailType.send => t.settingsTab.send.title,
+      SettingsDetailType.network => t.settingsTab.network.title,
+      SettingsDetailType.other => t.settingsTab.other.title,
+    };
+  }
+}
 
 class SettingsTab extends StatelessWidget {
   const SettingsTab();
@@ -45,6 +66,7 @@ class SettingsTab extends StatelessWidget {
       provider: (ref) => settingsTabControllerProvider,
       builder: (context, vm) {
         final ref = context.ref;
+        final pages = SettingsDetailType.values.where((type) => type != SettingsDetailType.send || vm.advanced);
         return ResponsiveListView(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
           children: [
@@ -55,8 +77,119 @@ class SettingsTab extends StatelessWidget {
                 style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold),
               ),
             ),
-            _SettingsSection(
-              title: t.settingsTab.general.title,
+            ...pages.map((type) {
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: Card(
+                  margin: EdgeInsets.zero,
+                  clipBehavior: Clip.antiAlias,
+                  child: ListTile(
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+                    leading: CircleAvatar(
+                      backgroundColor: Theme.of(context).colorScheme.primaryContainer,
+                      foregroundColor: Theme.of(context).colorScheme.onPrimaryContainer,
+                      child: Icon(type.icon),
+                    ),
+                    title: Text(
+                      type.title,
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+                    ),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () async {
+                      await context.push(() => SettingsDetailPage(type: type));
+                    },
+                  ),
+                ),
+              );
+            }),
+            const SizedBox(height: 8),
+            Card(
+              margin: EdgeInsets.zero,
+              child: Padding(
+                padding: const EdgeInsets.only(left: 20, right: 8, top: 8, bottom: 8),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        t.settingsTab.advancedSettings,
+                        style: Theme.of(context).textTheme.titleMedium,
+                      ),
+                    ),
+                    Switch(
+                      value: vm.advanced,
+                      onChanged: (b) async {
+                        vm.onTapAdvanced(b);
+                        await ref.notifier(settingsProvider).setAdvancedSettingsEnabled(b);
+                      },
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 32),
+            const LocalSendLogo(withText: false, size: 72),
+            const SizedBox(height: 8),
+            Text(
+              'LocalSend',
+              style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 8),
+            ref
+                .watch(versionProvider)
+                .maybeWhen(
+                  data: (version) => Text(
+                    'Version: ${version.combinedString}',
+                    textAlign: TextAlign.center,
+                  ),
+                  orElse: () => Container(),
+                ),
+            Text(
+              '© ${DateTime.now().year} Tien Nam Do',
+              textAlign: TextAlign.center,
+            ),
+            Center(
+              child: TextButton.icon(
+                style: TextButton.styleFrom(
+                  foregroundColor: Theme.of(context).colorScheme.onSurface,
+                ),
+                onPressed: () async {
+                  await context.push(() => const ChangelogPage());
+                },
+                icon: const Icon(Icons.history),
+                label: Text(t.changelogPage.title),
+              ),
+            ),
+            const SizedBox(height: 40),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class SettingsDetailPage extends StatelessWidget {
+  final SettingsDetailType type;
+
+  const SettingsDetailPage({required this.type, super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text(type.title)),
+      body: _buildBody(context),
+    );
+  }
+
+  Widget _buildBody(BuildContext context) {
+    return ViewModelBuilder(
+      provider: (ref) => settingsTabControllerProvider,
+      builder: (context, vm) {
+        final ref = context.ref;
+        return ResponsiveListView(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+          children: [
+            if (type == SettingsDetailType.general) _SettingsSection(
               children: [
                 _SettingsEntry(
                   label: t.settingsTab.general.brightness,
@@ -169,8 +302,7 @@ class SettingsTab extends StatelessWidget {
                 ),
               ],
             ),
-            _SettingsSection(
-              title: t.settingsTab.receive.title,
+            if (type == SettingsDetailType.receive) _SettingsSection(
               children: [
                 _BooleanEntry(
                   label: t.settingsTab.receive.quickSave,
@@ -296,28 +428,25 @@ class SettingsTab extends StatelessWidget {
                   ),
               ],
             ),
-            if (vm.advanced)
-              _SettingsSection(
-                title: t.settingsTab.send.title,
-                children: [
-                  _BooleanEntry(
-                    label: t.settingsTab.send.shareViaLinkAutoAccept,
-                    value: vm.settings.shareViaLinkAutoAccept,
-                    onChanged: (b) async {
-                      await ref.notifier(settingsProvider).setShareViaLinkAutoAccept(b);
-                    },
-                  ),
-                  _BooleanEntry(
-                    label: t.settingsTab.send.createChecksums,
-                    value: vm.settings.createChecksums,
-                    onChanged: (b) async {
-                      await ref.notifier(settingsProvider).setCreateChecksums(b);
-                    },
-                  ),
-                ],
-              ),
-            _SettingsSection(
-              title: t.settingsTab.network.title,
+            if (type == SettingsDetailType.send && vm.advanced) _SettingsSection(
+              children: [
+                _BooleanEntry(
+                  label: t.settingsTab.send.shareViaLinkAutoAccept,
+                  value: vm.settings.shareViaLinkAutoAccept,
+                  onChanged: (b) async {
+                    await ref.notifier(settingsProvider).setShareViaLinkAutoAccept(b);
+                  },
+                ),
+                _BooleanEntry(
+                  label: t.settingsTab.send.createChecksums,
+                  value: vm.settings.createChecksums,
+                  onChanged: (b) async {
+                    await ref.notifier(settingsProvider).setCreateChecksums(b);
+                  },
+                ),
+              ],
+            ),
+            if (type == SettingsDetailType.network) _SettingsSection(
               children: [
                 AnimatedCrossFade(
                   crossFadeState:
@@ -539,8 +668,7 @@ class SettingsTab extends StatelessWidget {
                 ),
               ],
             ),
-            _SettingsSection(
-              title: t.settingsTab.other.title,
+            if (type == SettingsDetailType.other) _SettingsSection(
               padding: const EdgeInsets.only(bottom: 0),
               children: [
                 _ButtonEntry(
@@ -580,56 +708,7 @@ class SettingsTab extends StatelessWidget {
                   ),
               ],
             ),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: [
-                LabeledCheckbox(
-                  label: t.settingsTab.advancedSettings,
-                  value: vm.advanced,
-                  labelFirst: true,
-                  onChanged: (b) async {
-                    vm.onTapAdvanced(b == true);
-                    await ref.notifier(settingsProvider).setAdvancedSettingsEnabled(b == true);
-                  },
-                ),
-                const SizedBox(width: 10),
-              ],
-            ),
             const SizedBox(height: 24),
-            const LocalSendLogo(withText: false, size: 72),
-            const SizedBox(height: 8),
-            Text(
-              'LocalSend',
-              style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 8),
-            ref
-                .watch(versionProvider)
-                .maybeWhen(
-                  data: (version) => Text(
-                    'Version: ${version.combinedString}',
-                    textAlign: TextAlign.center,
-                  ),
-                  orElse: () => Container(),
-                ),
-            Text(
-              '© ${DateTime.now().year} Tien Nam Do',
-              textAlign: TextAlign.center,
-            ),
-            Center(
-              child: TextButton.icon(
-                style: TextButton.styleFrom(
-                  foregroundColor: Theme.of(context).colorScheme.onSurface,
-                ),
-                onPressed: () async {
-                  await context.push(() => const ChangelogPage());
-                },
-                icon: const Icon(Icons.history),
-                label: Text(t.changelogPage.title),
-              ),
-            ),
-            const SizedBox(height: 80),
           ],
         );
       },
@@ -780,12 +859,10 @@ class _ButtonEntry extends StatelessWidget {
 }
 
 class _SettingsSection extends StatelessWidget {
-  final String title;
   final List<Widget> children;
   final EdgeInsets padding;
 
   const _SettingsSection({
-    required this.title,
     required this.children,
     this.padding = const EdgeInsets.only(bottom: 16),
   });
@@ -800,19 +877,7 @@ class _SettingsSection extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Padding(
-                padding: const EdgeInsets.only(top: 8, bottom: 4),
-                child: Text(
-                  title,
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    color: Theme.of(context).colorScheme.primary,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
-              ...children,
-            ],
+            children: children,
           ),
         ),
       ),

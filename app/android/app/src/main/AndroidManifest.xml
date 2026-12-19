@@ -32,6 +32,7 @@
         android:usesCleartextTraffic="true"
         android:banner="@drawable/banner"
         android:icon="@mipmap/ic_launcher"
+        android:enableOnBackInvokedCallback="false"
         android:requestLegacyExternalStorage="true"
     >
 

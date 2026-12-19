@@ -95,11 +95,11 @@ jobs:
 
       - name: Build APK
         working-directory: ${{ env.APK_BUILD_DIR }}/app
-        run: flutter build apk --${{ inputs.build_type }} --split-per-abi
+        run: flutter build apk --${{ inputs.build_type }} --target-platform android-arm64 --split-per-abi
 
       - name: Upload APK
         uses: actions/upload-artifact@v6
         with:
           name: apk-result
-          path: ${{ env.APK_BUILD_DIR }}/app/build/app/outputs/flutter-apk/app-*-${{ inputs.build_type }}.apk
+          path: ${{ env.APK_BUILD_DIR }}/app/build/app/outputs/flutter-apk/app-arm64-v8a-${{ inputs.build_type }}.apk
           if-no-files-found: error
