@@ -38,27 +38,27 @@ class SettingsTab extends StatelessWidget {
             ButtonEntry(
               label: t.settingsTab.general.title,
               buttonLabel: vm.settings.theme.humanName,
-              onTap: () async => context.push(() => const GeneralSettingsPage()),
+              onTap: () async => context.push(() => const GeneralSettingsPage(), transition: RouterinoTransition.fade()),
             ),
             ButtonEntry(
               label: t.settingsTab.receive.title,
               buttonLabel: vm.settings.destination ?? t.settingsTab.receive.downloads,
-              onTap: () => context.push(() => const ReceiveSettingsPage()),
+              onTap: () => context.push(() => const ReceiveSettingsPage(), transition: RouterinoTransition.fade()),
             ),
             ButtonEntry(
               label: t.settingsTab.send.title,
               buttonLabel: '',
-              onTap: () => context.push(() => const SendSettingsPage()),
+              onTap: () => context.push(() => const SendSettingsPage(), transition: RouterinoTransition.fade()),
             ),
             ButtonEntry(
               label: t.settingsTab.network.title,
               buttonLabel: vm.settings.alias,
-              onTap: () => context.push(() => const NetworkSettingsPage()),
+              onTap: () => context.push(() => const NetworkSettingsPage(), transition: RouterinoTransition.fade()),
             ),
             ButtonEntry(
               label: t.settingsTab.other.title,
               buttonLabel: '',
-              onTap: () => context.push(() => const AboutSettingsPage()),
+              onTap: () => context.push(() => const AboutSettingsPage(), transition: RouterinoTransition.fade()),
             ),
             const SizedBox(height: 20),
             const LocalSendLogo(withText: true),

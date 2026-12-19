@@ -15,7 +15,7 @@ class AboutSettingsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(t.settingsTab.other.title)),
+      appBar: AppBar(title: const SizedBox.shrink()),
       body: ResponsiveListView(
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
         children: [

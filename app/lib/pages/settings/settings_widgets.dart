@@ -115,28 +115,33 @@ class ButtonEntry extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SettingsEntry(
-      label: label,
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.end,
-        children: [
-          Flexible(
-            child: Text(
-              buttonLabel,
-              style: Theme.of(context).textTheme.titleMedium,
-              textAlign: TextAlign.right,
-              overflow: TextOverflow.ellipsis,
+    return InkWell(
+      onTap: onTap,
+      splashColor: Colors.transparent,
+      highlightColor: Colors.transparent,
+      child: SettingsEntry(
+        label: label,
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.end,
+          children: [
+            Flexible(
+              child: Text(
+                buttonLabel,
+                style: Theme.of(context).textTheme.titleMedium,
+                textAlign: TextAlign.right,
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
-          ),
-          if (showChevron) ...[
-            const SizedBox(width: 4),
-            Icon(
-              Icons.chevron_right,
-              size: 20,
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-            ),
+            if (showChevron) ...[
+              const SizedBox(width: 4),
+              Icon(
+                Icons.chevron_right,
+                size: 20,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }

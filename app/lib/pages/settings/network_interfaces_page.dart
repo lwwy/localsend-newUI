@@ -44,7 +44,7 @@ class _NetworkInterfacesPageState extends State<NetworkInterfacesPage> {
         : context.notifier(settingsProvider).setNetworkBlacklist;
     return Scaffold(
       appBar: AppBar(
-        title: Text(t.networkInterfacesPage.title),
+        title: const SizedBox.shrink(),
       ),
       body: LocalHeroScope(
         duration: const Duration(milliseconds: 200),
