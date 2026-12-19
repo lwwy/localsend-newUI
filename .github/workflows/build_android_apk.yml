@@ -60,13 +60,13 @@ jobs:
           cp -r . $APK_BUILD_DIR
 
       - name: Check signing secrets
-        if: inputs.build_type != 'debug'
+        if: inputs.build_type == 'release'
         env:
           KEY_PROPERTIES: ${{ secrets.ANDROID_KEY_PROPERTIES }}
           KEY_STORE: ${{ secrets.ANDROID_KEY_STORE }}
         run: |
           if [ -z "$KEY_PROPERTIES" ] || [ -z "$KEY_STORE" ]; then
-            echo "::error::Configure ANDROID_KEY_PROPERTIES and ANDROID_KEY_STORE for optimized/release builds."
+            echo "::error::Configure ANDROID_KEY_PROPERTIES and ANDROID_KEY_STORE for release builds."
             exit 1
           fi
 
@@ -84,8 +84,16 @@ jobs:
           fi
           echo "version_name=$VERSION_NAME" >> $GITHUB_OUTPUT
 
+      - name: Use repository test signing key
+        if: inputs.build_type == 'optimized'
+        working-directory: ${{ env.APK_BUILD_DIR }}
+        run: |
+          base64 -di app/android/ci-test-key.jks.base64 > app/android/app/ci-test-key.jks
+          cp app/android/ci-test-key.properties app/android/key.properties
+          printf '\nstoreFile=%s\n' "$APK_BUILD_DIR/app/android/app/ci-test-key.jks" >> app/android/key.properties
+
       - name: Decode key.properties file
-        if: inputs.build_type != 'debug'
+        if: inputs.build_type == 'release'
         working-directory: ${{ env.APK_BUILD_DIR }}
         env:
           ENCODED_STRING: ${{ secrets.ANDROID_KEY_PROPERTIES }}
@@ -95,7 +103,7 @@ jobs:
           printf '\nstoreFile=%s\n' "$APK_BUILD_DIR/secrets/android-keystore.jks" >> app/android/key.properties
 
       - name: Decode android-keystore.jks file
-        if: inputs.build_type != 'debug'
+        if: inputs.build_type == 'release'
         working-directory: ${{ env.APK_BUILD_DIR }}
         env:
           ENCODED_STRING: ${{ secrets.ANDROID_KEY_STORE }}
