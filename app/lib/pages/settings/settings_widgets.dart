@@ -3,6 +3,8 @@ import 'package:localsend_app/gen/strings.g.dart';
 import 'package:localsend_app/model/persistence/color_mode.dart';
 import 'package:localsend_app/widget/tv_focus_ring.dart';
 
+const double _settingsEntrySpacing = 24;
+
 /// Shared, flat settings row widgets used by the settings tab and its sub-pages.
 ///
 /// Layout notes:
@@ -32,7 +34,7 @@ class SettingsEntry extends StatelessWidget {
     );
 
     return Padding(
-      padding: const EdgeInsets.only(bottom: 18),
+      padding: const EdgeInsets.only(bottom: _settingsEntrySpacing),
       child: Row(
         children: [
           Expanded(

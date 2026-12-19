@@ -50,8 +50,8 @@ Future<void> _migrate3() async {
   await SharedPreferencesStorePlatform.instance.setValue('String', 'flutter.$_quickSave', quickSave.name);
   await SharedPreferencesStorePlatform.instance.remove('flutter.ls_quick_save_from_favorites');
 
-  // some users disabled HTTPS for performance reasons which no longer apply since the Rust migration
-  await SharedPreferencesStorePlatform.instance.setValue('Bool', 'flutter.$_https', true);
+  // Encryption remains off by default in this fork.
+  await SharedPreferencesStorePlatform.instance.setValue('Bool', 'flutter.$_https', false);
 }
 
 Future<void> _migrate4() async {

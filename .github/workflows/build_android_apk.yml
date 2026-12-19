@@ -22,7 +22,7 @@ jobs:
         run: |
           COMMIT_COUNT=$(git rev-list --count HEAD)
           echo "commit_count=${COMMIT_COUNT}" >> "${GITHUB_OUTPUT}"
-          echo "version_name=${BASE_VERSION}+${COMMIT_COUNT}" >> "${GITHUB_OUTPUT}"
+          echo "version_name=${BASE_VERSION}-${COMMIT_COUNT}" >> "${GITHUB_OUTPUT}"
 
       - name: Remove proprietary dependencies
         run: sh support/scripts/remove_proprietary_dependencies.sh

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:localsend_app/gen/strings.g.dart';
 import 'package:localsend_app/pages/changelog_page.dart';
-import 'package:localsend_app/pages/settings/general_settings_page.dart';
 import 'package:localsend_app/pages/settings/network_settings_page.dart';
 import 'package:localsend_app/pages/settings/receive_settings_page.dart';
 import 'package:localsend_app/pages/settings/send_settings_page.dart';
@@ -34,11 +33,6 @@ class SettingsTab extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 30),
-            ButtonEntry(
-              label: t.settingsTab.general.title,
-              buttonLabel: '',
-              onTap: () async => context.push(() => const GeneralSettingsPage()),
-            ),
             ButtonEntry(
               label: t.settingsTab.receive.title,
               buttonLabel: '',
