@@ -92,7 +92,11 @@ Future<RefenaContainer> preInit(List<String> args) async {
     }
   }
 
-  final dynamicColors = await getDynamicColors();
+  final dynamicColorsFuture = getDynamicColors();
+  final deviceInfoFuture = getDeviceInfo();
+  final tvFuture = checkIfTv();
+
+  final dynamicColors = await dynamicColorsFuture;
 
   final persistenceService = await PersistenceService.initialize(
     supportsDynamicColors: dynamicColors != null,
@@ -159,9 +163,9 @@ Future<RefenaContainer> preInit(List<String> args) async {
     observers: kDebugMode ? [CustomRefenaObserver()] : [],
     overrides: [
       persistenceProvider.overrideWithValue(persistenceService),
-      deviceRawInfoProvider.overrideWithValue(await getDeviceInfo()),
+      deviceRawInfoProvider.overrideWithValue(await deviceInfoFuture),
       appArgumentsProvider.overrideWithValue(args),
-      tvProvider.overrideWithValue(await checkIfTv()),
+      tvProvider.overrideWithValue(await tvFuture),
       dynamicColorsProvider.overrideWithValue(dynamicColors),
       sleepProvider.overrideWithInitialState((ref) => startHidden),
     ],
