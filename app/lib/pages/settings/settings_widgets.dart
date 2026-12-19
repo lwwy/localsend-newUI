@@ -24,22 +24,26 @@ class SettingsEntry extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final labelStyle = theme.textTheme.bodyLarge?.copyWith(height: 1.35);
+    final descriptionStyle = theme.textTheme.bodyMedium?.copyWith(
+      height: 1.3,
+      color: theme.colorScheme.onSurfaceVariant,
+    );
+
     return Padding(
-      padding: const EdgeInsets.only(bottom: 15),
+      padding: const EdgeInsets.only(bottom: 18),
       child: Row(
         children: [
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(label),
-                if (description != null)
-                  Text(
-                    description!,
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: Theme.of(context).colorScheme.onSurfaceVariant,
-                        ),
-                  ),
+                Text(label, style: labelStyle),
+                if (description != null) ...[
+                  const SizedBox(height: 4),
+                  Text(description!, style: descriptionStyle),
+                ],
               ],
             ),
           ),
@@ -128,7 +132,7 @@ class ButtonEntry extends StatelessWidget {
               Flexible(
                 child: Text(
                   buttonLabel,
-                  style: Theme.of(context).textTheme.titleMedium,
+                  style: Theme.of(context).textTheme.bodyLarge,
                   textAlign: TextAlign.right,
                   overflow: TextOverflow.ellipsis,
                 ),

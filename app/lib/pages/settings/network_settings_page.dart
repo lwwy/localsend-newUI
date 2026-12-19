@@ -48,7 +48,9 @@ class NetworkSettingsPage extends StatelessWidget {
                   padding: const EdgeInsets.only(bottom: 15),
                   child: Text(
                     t.settingsTab.network.needRestart,
-                    style: TextStyle(color: Theme.of(context).colorScheme.warning),
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: Theme.of(context).colorScheme.warning,
+                        ),
                   ),
                 ),
               ),
@@ -231,7 +233,7 @@ class NetworkSettingsPage extends StatelessWidget {
                   padding: const EdgeInsets.only(bottom: 15),
                   child: Text(
                     t.settingsTab.network.portWarning(defaultPort: defaultPort),
-                    style: const TextStyle(color: Colors.grey),
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Colors.grey),
                   ),
                 ),
               ),
@@ -247,7 +249,7 @@ class NetworkSettingsPage extends StatelessWidget {
                   child: Text(
                     t.settingsTab.network
                         .multicastGroupWarning(defaultMulticast: defaultMulticastGroup),
-                    style: const TextStyle(color: Colors.grey),
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Colors.grey),
                   ),
                 ),
               ),

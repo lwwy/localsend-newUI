@@ -109,7 +109,7 @@ class ReceiveSettingsPage extends StatelessWidget {
                       padding: const EdgeInsets.symmetric(vertical: 5),
                       child: Text(
                         vm.settings.destination ?? t.settingsTab.receive.downloads,
-                        style: Theme.of(context).textTheme.titleMedium,
+                        style: Theme.of(context).textTheme.bodyLarge,
                       ),
                     ),
                   ),

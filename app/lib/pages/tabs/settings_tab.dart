@@ -63,12 +63,18 @@ class SettingsTab extends StatelessWidget {
                   data: (version) => Text(
                     'Version: ${version.combinedString}',
                     textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
                   ),
                   orElse: () => Container(),
                 ),
             Text(
               '© ${DateTime.now().year} Tien Nam Do',
               textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
             ),
             Center(
               child: TextButton.icon(
@@ -79,7 +85,10 @@ class SettingsTab extends StatelessWidget {
                   await context.push(() => const ChangelogPage());
                 },
                 icon: const Icon(Icons.history),
-                label: Text(t.changelogPage.title),
+                label: Text(
+                  t.changelogPage.title,
+                  style: Theme.of(context).textTheme.bodyMedium,
+                ),
               ),
             ),
             const SizedBox(height: 80),
