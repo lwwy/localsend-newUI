@@ -124,14 +124,15 @@ class ButtonEntry extends StatelessWidget {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.end,
           children: [
-            Flexible(
-              child: Text(
-                buttonLabel,
-                style: Theme.of(context).textTheme.titleMedium,
-                textAlign: TextAlign.right,
-                overflow: TextOverflow.ellipsis,
+            if (buttonLabel.isNotEmpty)
+              Flexible(
+                child: Text(
+                  buttonLabel,
+                  style: Theme.of(context).textTheme.titleMedium,
+                  textAlign: TextAlign.right,
+                  overflow: TextOverflow.ellipsis,
+                ),
               ),
-            ),
             if (showChevron) ...[
               const SizedBox(width: 4),
               Icon(

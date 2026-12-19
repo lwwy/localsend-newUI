@@ -181,11 +181,7 @@ class NetworkSettingsPage extends StatelessWidget {
               ),
               ButtonEntry(
                 label: t.settingsTab.network.network,
-                buttonLabel: switch (vm.settings.networkWhitelist != null ||
-                        vm.settings.networkBlacklist != null) {
-                  true => t.settingsTab.network.networkOptions.filtered,
-                  false => t.settingsTab.network.networkOptions.all,
-                },
+                buttonLabel: '',
                 onTap: () async {
                   await context.push(() => const NetworkInterfacesPage());
                 },

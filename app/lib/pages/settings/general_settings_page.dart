@@ -1,18 +1,15 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:localsend_app/gen/strings.g.dart';
-import 'package:localsend_app/model/persistence/color_mode.dart';
 import 'package:localsend_app/pages/settings/settings_widgets.dart';
 import 'package:localsend_app/pages/tabs/settings_tab_controller.dart';
 import 'package:localsend_app/provider/settings_provider.dart';
-import 'package:localsend_app/util/i18n.dart';
 import 'package:localsend_app/util/native/platform_check.dart';
-import 'package:localsend_app/widget/custom_dropdown_button.dart';
 import 'package:localsend_app/widget/responsive_list_view.dart';
 import 'package:refena_flutter/refena_flutter.dart';
 
-/// "General" settings: appearance, language, animations and desktop-only
-/// window behavior. Reads the same controller as the settings tab.
+/// "General" settings: animations and desktop-only window behavior.
+/// Theme, color and language remain on the system default without an entry.
 class GeneralSettingsPage extends StatelessWidget {
   const GeneralSettingsPage({super.key});
 
@@ -27,40 +24,6 @@ class GeneralSettingsPage extends StatelessWidget {
           body: ResponsiveListView(
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
             children: [
-              SettingsEntry(
-                label: t.settingsTab.general.brightness,
-                child: CustomDropdownButton<ThemeMode>(
-                  value: vm.settings.theme,
-                  items: vm.themeModes.map((theme) {
-                    return DropdownMenuItem(
-                      value: theme,
-                      alignment: Alignment.center,
-                      child: Text(theme.humanName),
-                    );
-                  }).toList(),
-                  onChanged: (theme) => vm.onChangeTheme(context, theme),
-                ),
-              ),
-              SettingsEntry(
-                label: t.settingsTab.general.color,
-                child: CustomDropdownButton<ColorMode>(
-                  value: vm.settings.colorMode,
-                  items: vm.colorModes.map((colorMode) {
-                    return DropdownMenuItem(
-                      value: colorMode,
-                      alignment: Alignment.center,
-                      child: Text(colorMode.humanName, overflow: TextOverflow.ellipsis),
-                    );
-                  }).toList(),
-                  onChanged: (colorMode) => vm.onChangeColorMode(context, colorMode),
-                ),
-              ),
-              ButtonEntry(
-                label: t.settingsTab.general.language,
-                buttonLabel: vm.settings.locale?.getLocaleName() ??
-                    t.settingsTab.general.languageOptions.system,
-                onTap: () => vm.onTapLanguage(context),
-              ),
               if (checkPlatformIsDesktop()) ...[
                 BooleanEntry(
                   label: t.settingsTab.general.alwaysOnTop,
