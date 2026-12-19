@@ -62,7 +62,7 @@ class _ReceiveTabState extends State<ReceiveTab> {
     final theme = Theme.of(context);
     final isOnline = serverState != null;
 
-    return ResponsiveListView(
+    final content = ResponsiveListView(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
       children: [
         Row(
@@ -185,13 +185,17 @@ class _ReceiveTabState extends State<ReceiveTab> {
             ),
           ),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 24),
+      ],
+    );
+    return Stack(
+      children: [
+        content,
         _InfoBox(
           serverState: serverState,
           localIps: localIps,
           showAdvanced: _showAdvanced,
         ),
-        const SizedBox(height: 24),
       ],
     );
   }
@@ -268,63 +272,57 @@ class _InfoBox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final labelStyle = Theme.of(context).textTheme.bodyMedium?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant);
     return AnimatedCrossFade(
       crossFadeState: showAdvanced ? CrossFadeState.showSecond : CrossFadeState.showFirst,
       duration: const Duration(milliseconds: 200),
-      alignment: Alignment.topLeft,
-      firstChild: const SizedBox.shrink(),
-      secondChild: Card(
-        margin: EdgeInsets.zero,
+      firstChild: Container(),
+      secondChild: Align(
+        alignment: Alignment.topRight,
         child: Padding(
-          padding: const EdgeInsets.all(20),
-          child: Table(
-            columnWidths: const {
-              0: IntrinsicColumnWidth(),
-              1: FlexColumnWidth(),
-            },
-            defaultVerticalAlignment: TableCellVerticalAlignment.top,
-            children: [
-              TableRow(
+          padding: const EdgeInsets.all(15),
+          child: Card(
+            child: Padding(
+              padding: const EdgeInsets.all(15),
+              child: Table(
+                columnWidths: const {
+                  0: IntrinsicColumnWidth(),
+                  1: IntrinsicColumnWidth(),
+                  2: IntrinsicColumnWidth(),
+                },
                 children: [
-                  Padding(
-                    padding: const EdgeInsets.only(right: 24, bottom: 12),
-                    child: Text(t.receiveTab.infoBox.alias, style: labelStyle),
+                  TableRow(
+                    children: [
+                      Text(t.receiveTab.infoBox.alias),
+                      const SizedBox(width: 10),
+                      Padding(
+                        padding: const EdgeInsets.only(right: 30),
+                        child: SelectableText(serverState?.alias ?? '-'),
+                      ),
+                    ],
                   ),
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 12),
-                    child: SelectableText(serverState?.alias ?? '-'),
+                  TableRow(
+                    children: [
+                      Text(t.receiveTab.infoBox.ip),
+                      const SizedBox(width: 10),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          if (localIps.isEmpty) Text(t.general.unknown),
+                          ...localIps.map((ip) => SelectableText(ip)),
+                        ],
+                      ),
+                    ],
+                  ),
+                  TableRow(
+                    children: [
+                      Text(t.receiveTab.infoBox.port),
+                      const SizedBox(width: 10),
+                      SelectableText(serverState?.port.toString() ?? '-'),
+                    ],
                   ),
                 ],
               ),
-              TableRow(
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.only(right: 24, bottom: 12),
-                    child: Text(t.receiveTab.infoBox.ip, style: labelStyle),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 12),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        if (localIps.isEmpty) Text(t.general.unknown),
-                        ...localIps.map((ip) => SelectableText(ip)),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-              TableRow(
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.only(right: 24),
-                    child: Text(t.receiveTab.infoBox.port, style: labelStyle),
-                  ),
-                  SelectableText(serverState?.port.toString() ?? '-'),
-                ],
-              ),
-            ],
+            ),
           ),
         ),
       ),
