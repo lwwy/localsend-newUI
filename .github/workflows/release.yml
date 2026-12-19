@@ -98,7 +98,7 @@ jobs:
       - name: Download apk file
         uses: actions/download-artifact@v7
         with:
-          name: apk-result
+          name: LocalSend-${{ steps.get_version.outputs.version }}-android-arm64v8a-release
           path: apk-result
 
       - name: Copy apk file to root

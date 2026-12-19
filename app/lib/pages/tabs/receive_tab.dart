@@ -73,13 +73,13 @@ class _ReceiveTabState extends State<ReceiveTab> {
                 style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold),
               ),
             ),
-
           ],
         ),
-        if (!_showAdvanced)
-          AnimatedOpacity(
-            opacity: _showHistoryButton ? 1 : 0,
-            duration: const Duration(milliseconds: 200),
+        AnimatedOpacity(
+          opacity: !_showAdvanced && _showHistoryButton ? 1 : 0,
+          duration: const Duration(milliseconds: 200),
+          child: IgnorePointer(
+            ignoring: _showAdvanced || !_showHistoryButton,
             child: const Align(
               alignment: Alignment.centerLeft,
               child: Padding(
@@ -88,6 +88,7 @@ class _ReceiveTabState extends State<ReceiveTab> {
               ),
             ),
           ),
+        ),
         const SizedBox(height: 20),
         Card(
           margin: EdgeInsets.zero,
@@ -176,36 +177,39 @@ class _ReceiveTabState extends State<ReceiveTab> {
     return Stack(
       children: [
         content,
-        _InfoBox(
-          serverState: serverState,
-          localIps: localIps,
-          showAdvanced: _showAdvanced,
-        ),
-        Align(
-          alignment: Alignment.topRight,
-          child: Padding(
-            padding: const EdgeInsets.only(top: 24, right: 16),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (!_showAdvanced)
-                  AnimatedOpacity(
-                    opacity: _showHistoryButton ? 1 : 0,
-                    duration: const Duration(milliseconds: 200),
-                    child: CustomIconButton(
-                      onPressed: () async {
-                        await context.push(() => const ReceiveHistoryPage());
-                      },
-                      child: const Icon(Icons.history),
-                    ),
-                  ),
-                CustomIconButton(
-                  key: const ValueKey('info-btn'),
-                  onPressed: _toggleAdvanced,
-                  child: Icon(_showAdvanced ? Icons.info : Icons.info_outline),
-                ),
-              ],
+        Positioned.fill(
+          child: IgnorePointer(
+            ignoring: !_showAdvanced,
+            child: _InfoBox(
+              serverState: serverState,
+              localIps: localIps,
+              showAdvanced: _showAdvanced,
             ),
+          ),
+        ),
+        Positioned(
+          top: 24,
+          right: 16,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (!_showAdvanced)
+                AnimatedOpacity(
+                  opacity: _showHistoryButton ? 1 : 0,
+                  duration: const Duration(milliseconds: 200),
+                  child: CustomIconButton(
+                    onPressed: () async {
+                      await context.push(() => const ReceiveHistoryPage());
+                    },
+                    child: const Icon(Icons.history),
+                  ),
+                ),
+              CustomIconButton(
+                key: const ValueKey('info-btn'),
+                onPressed: _toggleAdvanced,
+                child: Icon(_showAdvanced ? Icons.info : Icons.info_outline),
+              ),
+            ],
           ),
         ),
       ],

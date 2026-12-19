@@ -156,6 +156,6 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v6
         with:
-          name: apk-result
+          name: LocalSend-${{ steps.package_version.outputs.version_name }}-android-arm64v8a-${{ inputs.build_type }}
           path: ${{ env.APK_BUILD_DIR }}/app/build/app/outputs/flutter-apk/${{ steps.rename_apk.outputs.apk_name }}
           if-no-files-found: error
