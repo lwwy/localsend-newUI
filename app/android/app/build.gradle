@@ -65,9 +65,11 @@ android {
         }
     }
 
+    def releaseKeystoreFile = rootProject.file('key.properties')
+
     buildTypes {
         release {
-            signingConfig signingConfigs.release
+            signingConfig releaseKeystoreFile.exists() ? signingConfigs.release : signingConfigs.debug
         }
         debug {
             applicationIdSuffix ".debug"
