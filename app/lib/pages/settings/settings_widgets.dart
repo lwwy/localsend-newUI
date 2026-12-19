@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:localsend_app/gen/strings.g.dart';
+import 'package:localsend_app/model/persistence/color_mode.dart';
 import 'package:localsend_app/widget/tv_focus_ring.dart';
 
 /// Shared, flat settings row widgets used by the settings tab and its sub-pages.
@@ -71,7 +72,7 @@ class BooleanEntry extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final borderRadius = theme.inputDecorationTheme.borderRadius;
+    const borderRadius = BorderRadius.all(Radius.circular(10));
     final toggle = Switch(
       value: value,
       onChanged: onChanged,
@@ -152,6 +153,18 @@ extension ThemeModeHumanName on ThemeMode {
       case ThemeMode.dark:
         return t.settingsTab.general.brightnessOptions.dark;
     }
+  }
+}
+
+extension ColorModeHumanName on ColorMode {
+  String get humanName {
+    return switch (this) {
+      ColorMode.system => t.settingsTab.general.colorOptions.system,
+      ColorMode.localsend => t.appName,
+      ColorMode.oled => t.settingsTab.general.colorOptions.oled,
+      ColorMode.yaru => 'Yaru',
+      ColorMode.custom => t.settingsTab.general.colorOptions.custom,
+    };
   }
 }
 

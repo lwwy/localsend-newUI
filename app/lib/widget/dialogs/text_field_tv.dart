@@ -33,7 +33,7 @@ class _TextFieldTvState extends State<TextFieldTv> with Refena {
       return TextButton(
         style: TextButton.styleFrom(
           backgroundColor: Theme.of(context).inputDecorationTheme.fillColor,
-          shape: RoundedRectangleBorder(borderRadius: Theme.of(context).inputDecorationTheme.borderRadius),
+          shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(5))),
           foregroundColor: Theme.of(context).colorScheme.onSurface,
         ),
         onPressed: () async {

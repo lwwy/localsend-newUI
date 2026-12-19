@@ -19,7 +19,7 @@ class CustomDropdownButton<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final borderRadius = Theme.of(context).inputDecorationTheme.borderRadius;
+    const borderRadius = BorderRadius.all(Radius.circular(5));
     final shape = RoundedRectangleBorder(borderRadius: borderRadius);
     return TvFocusRing.around(
       shape: shape,

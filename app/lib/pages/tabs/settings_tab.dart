@@ -22,6 +22,7 @@ class SettingsTab extends StatelessWidget {
     return ViewModelBuilder(
       provider: (ref) => settingsTabControllerProvider,
       builder: (context, vm) {
+        final ref = context.ref;
         return ResponsiveListView(
           padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 40),
           children: [
