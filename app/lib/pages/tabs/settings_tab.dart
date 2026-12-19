@@ -71,7 +71,7 @@ class SettingsTab extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
           children: [
             Padding(
-              padding: const EdgeInsets.only(left: 4, bottom: 20),
+              padding: const EdgeInsets.only(left: 16, bottom: 20),
               child: Text(
                 t.settingsTab.title,
                 style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold),
@@ -84,7 +84,7 @@ class SettingsTab extends StatelessWidget {
                   margin: EdgeInsets.zero,
                   clipBehavior: Clip.antiAlias,
                   child: ListTile(
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                     leading: CircleAvatar(
                       backgroundColor: Theme.of(context).colorScheme.primaryContainer,
                       foregroundColor: Theme.of(context).colorScheme.onPrimaryContainer,
@@ -152,7 +152,14 @@ class SettingsDetailPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(type.title)),
+      appBar: AppBar(
+        leadingWidth: 72,
+        leading: const Padding(
+          padding: EdgeInsets.only(left: 16),
+          child: BackButton(),
+        ),
+        title: Text(type.title),
+      ),
       body: _buildBody(context),
     );
   }
@@ -842,7 +849,7 @@ class _SettingsSection extends StatelessWidget {
       child: Card(
         margin: EdgeInsets.zero,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: children,
