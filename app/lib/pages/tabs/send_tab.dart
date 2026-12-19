@@ -54,39 +54,69 @@ class SendTab extends StatelessWidget {
         return ResponsiveListView(
           padding: EdgeInsets.zero,
           children: [
-            const SizedBox(height: 20),
-            if (vm.selectedFiles.isEmpty) ...[
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: _horizontalPadding),
-                child: Text(
-                  t.sendTab.selection.title,
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
+              child: Text(
+                t.sendTab.title,
+                style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold),
               ),
-              ResponsiveWrapView(
-                outerHorizontalPadding: 15,
-                outerVerticalPadding: 10,
-                childPadding: 10,
-                minChildWidth: buttonWidth,
-                children: pickerOptions.map((option) {
-                  return BigButton(
-                    icon: option.icon,
-                    label: option.label,
-                    filled: false,
-                    onTap: () async => ref.global.dispatchAsync(
-                      PickFileAction(
-                        option: option,
-                        context: context,
+            ),
+            if (vm.selectedFiles.isEmpty) ...[
+              Card(
+                margin: const EdgeInsets.symmetric(horizontal: 16),
+                child: Padding(
+                  padding: const EdgeInsets.all(20),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(10),
+                            decoration: BoxDecoration(
+                              color: Theme.of(context).colorScheme.secondaryContainer,
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                            child: Icon(Icons.add, color: Theme.of(context).colorScheme.onSecondaryContainer),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Text(
+                              t.sendTab.selection.title,
+                              style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+                            ),
+                          ),
+                        ],
                       ),
-                    ),
-                  );
-                }).toList(),
+                      const SizedBox(height: 20),
+                      ResponsiveWrapView(
+                        outerHorizontalPadding: 0,
+                        outerVerticalPadding: 0,
+                        childPadding: 10,
+                        minChildWidth: buttonWidth,
+                        children: pickerOptions.map((option) {
+                          return BigButton(
+                            icon: option.icon,
+                            label: option.label,
+                            filled: false,
+                            onTap: () async => ref.global.dispatchAsync(
+                              PickFileAction(
+                                option: option,
+                                context: context,
+                              ),
+                            ),
+                          );
+                        }).toList(),
+                      ),
+                    ],
+                  ),
+                ),
               ),
             ] else ...[
               Card(
-                margin: const EdgeInsets.only(bottom: 10, left: _horizontalPadding, right: _horizontalPadding),
+                margin: const EdgeInsets.symmetric(horizontal: 16),
                 child: Padding(
-                  padding: const EdgeInsetsDirectional.only(start: 15, top: 5, bottom: 15),
+                  padding: const EdgeInsets.all(20),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -94,7 +124,7 @@ class SendTab extends StatelessWidget {
                         children: [
                           Text(
                             t.sendTab.selection.title,
-                            style: Theme.of(context).textTheme.titleMedium,
+                            style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
                           ),
                           const Spacer(),
                           CustomIconButton(
@@ -168,41 +198,57 @@ class SendTab extends StatelessWidget {
                 ),
               ),
             ],
-            Row(
-              children: [
-                const SizedBox(width: _horizontalPadding),
-                Flexible(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 10),
-                    child: Text(t.sendTab.nearbyDevices, style: Theme.of(context).textTheme.titleMedium),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 24, 12, 12),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      t.sendTab.nearbyDevices,
+                      style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
-                ),
-                const SizedBox(width: 10),
-                _ScanButton(
-                  ips: vm.localIps,
-                ),
-                Tooltip(
-                  message: t.sendTab.manualSending,
-                  child: CustomIconButton(
-                    onPressed: () async => vm.onTapAddress(context),
-                    child: const Icon(Icons.ads_click),
+                  const SizedBox(width: 8),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    decoration: BoxDecoration(
+                      color: Theme.of(context).colorScheme.surfaceContainerLow,
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        _ScanButton(
+                          ips: vm.localIps,
+                        ),
+                        Tooltip(
+                          message: t.sendTab.manualSending,
+                          child: CustomIconButton(
+                            onPressed: () async => vm.onTapAddress(context),
+                            child: const Icon(Icons.ads_click),
+                          ),
+                        ),
+                        Tooltip(
+                          message: t.dialogs.favoriteDialog.title,
+                          child: CustomIconButton(
+                            onPressed: () async => await vm.onTapFavorite(context),
+                            child: const Icon(Icons.favorite_outline),
+                          ),
+                        ),
+                        _SendModeButton(
+                          onSelect: (mode) async => vm.onTapSendMode(context, mode),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-                Tooltip(
-                  message: t.dialogs.favoriteDialog.title,
-                  child: CustomIconButton(
-                    onPressed: () async => await vm.onTapFavorite(context),
-                    child: const Icon(Icons.favorite),
-                  ),
-                ),
-                _SendModeButton(
-                  onSelect: (mode) async => vm.onTapSendMode(context, mode),
-                ),
-              ],
+                ],
+              ),
             ),
             if (vm.nearbyDevices.isEmpty)
               const Padding(
-                padding: EdgeInsets.only(bottom: 10, left: _horizontalPadding, right: _horizontalPadding),
+                padding: EdgeInsets.only(bottom: 12, left: 16, right: 16),
                 child: Opacity(
                   opacity: 0.3,
                   child: DevicePlaceholderListTile(),
@@ -211,7 +257,7 @@ class SendTab extends StatelessWidget {
             ...vm.nearbyDevices.map((device) {
               final favoriteEntry = vm.favoriteDevices.findDevice(device);
               return Padding(
-                padding: const EdgeInsets.only(bottom: 10, left: _horizontalPadding, right: _horizontalPadding),
+                padding: const EdgeInsets.only(bottom: 12, left: 16, right: 16),
                 child: Hero(
                   tag: 'device-${device.ip}',
                   child: vm.sendMode == SendMode.multiple
@@ -233,11 +279,12 @@ class SendTab extends StatelessWidget {
             }),
             const SizedBox(height: 10),
             Center(
-              child: TextButton(
+              child: TextButton.icon(
                 onPressed: () async {
                   await context.push(() => const TroubleshootPage());
                 },
-                child: Text(t.troubleshootPage.title),
+                icon: const Icon(Icons.help_outline),
+                label: Text(t.troubleshootPage.title),
               ),
             ),
             const SizedBox(height: 20),

@@ -46,13 +46,15 @@ class SettingsTab extends StatelessWidget {
       builder: (context, vm) {
         final ref = context.ref;
         return ResponsiveListView(
-          padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 40),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
           children: [
             Padding(
-              padding: const EdgeInsets.only(left: 8),
-              child: Text(t.settingsTab.title, style: Theme.of(context).textTheme.titleLarge, textAlign: TextAlign.center),
+              padding: const EdgeInsets.only(left: 4, bottom: 20),
+              child: Text(
+                t.settingsTab.title,
+                style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold),
+              ),
             ),
-            const SizedBox(height: 30),
             _SettingsSection(
               title: t.settingsTab.general.title,
               children: [
@@ -593,9 +595,15 @@ class SettingsTab extends StatelessWidget {
                 const SizedBox(width: 10),
               ],
             ),
-            const SizedBox(height: 20),
-            const LocalSendLogo(withText: true),
-            const SizedBox(height: 5),
+            const SizedBox(height: 24),
+            const LocalSendLogo(withText: false, size: 72),
+            const SizedBox(height: 8),
+            Text(
+              'LocalSend',
+              style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 8),
             ref
                 .watch(versionProvider)
                 .maybeWhen(
@@ -633,31 +641,35 @@ class _SettingsEntry extends StatelessWidget {
   final String label;
   final Widget child;
   final String? description;
+  final double controlWidth;
 
-  const _SettingsEntry({required this.label, required this.child, this.description});
+  const _SettingsEntry({required this.label, required this.child, this.description, this.controlWidth = 150});
 
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 15),
+      padding: const EdgeInsets.symmetric(vertical: 12),
       child: Row(
         children: [
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(label),
+                Text(label, style: const TextStyle(fontWeight: FontWeight.w500)),
                 if (description != null)
-                  Text(
-                    description!,
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+                  Padding(
+                    padding: const EdgeInsets.only(top: 4),
+                    child: Text(
+                      description!,
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+                    ),
                   ),
               ],
             ),
           ),
-          const SizedBox(width: 10),
+          const SizedBox(width: 16),
           SizedBox(
-            width: 150,
+            width: controlWidth,
             child: child,
           ),
         ],
@@ -697,20 +709,10 @@ class _BooleanEntry extends StatelessWidget {
       return _SettingsEntry(
         label: label,
         description: description,
-        child: Stack(
-          children: [
-            Container(
-              width: double.infinity,
-              height: 50,
-              decoration: BoxDecoration(
-                color: theme.inputDecorationTheme.fillColor,
-                borderRadius: borderRadius,
-              ),
-            ),
-            Positioned.fill(
-              child: Center(child: toggle),
-            ),
-          ],
+        controlWidth: 56,
+        child: Align(
+          alignment: Alignment.centerRight,
+          child: toggle,
         ),
       );
     }
@@ -721,6 +723,7 @@ class _BooleanEntry extends StatelessWidget {
     return _SettingsEntry(
       label: label,
       description: description,
+      controlWidth: 72,
       child: InkWell(
         onTap: onChanged == null ? null : () => onChanged!(!value),
         borderRadius: borderRadius,
@@ -784,7 +787,7 @@ class _SettingsSection extends StatelessWidget {
   const _SettingsSection({
     required this.title,
     required this.children,
-    this.padding = const EdgeInsets.only(bottom: 15),
+    this.padding = const EdgeInsets.only(bottom: 16),
   });
 
   @override
@@ -792,13 +795,22 @@ class _SettingsSection extends StatelessWidget {
     return Padding(
       padding: padding,
       child: Card(
+        margin: EdgeInsets.zero,
         child: Padding(
-          padding: const EdgeInsets.only(left: 15, right: 15, top: 15),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(title, style: Theme.of(context).textTheme.titleMedium),
-              const SizedBox(height: 10),
+              Padding(
+                padding: const EdgeInsets.only(top: 8, bottom: 4),
+                child: Text(
+                  title,
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    color: Theme.of(context).colorScheme.primary,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
               ...children,
             ],
           ),

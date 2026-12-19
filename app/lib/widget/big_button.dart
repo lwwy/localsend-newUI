@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:localsend_app/config/theme.dart';
 import 'package:localsend_app/widget/responsive_builder.dart';
 
 class BigButton extends StatelessWidget {
-  static const double desktopWidth = 100.0;
-  static const double mobileWidth = 90.0;
+  static const double desktopWidth = 108.0;
+  static const double mobileWidth = 96.0;
 
   final IconData icon;
   final String label;
@@ -27,22 +26,23 @@ class BigButton extends StatelessWidget {
     final buttonWidth = width ?? (sizingInformation.isDesktop ? desktopWidth : mobileWidth);
     return SizedBox(
       width: buttonWidth,
-      height: 65.0,
+      height: 88.0,
       child: ElevatedButton(
         style: ElevatedButton.styleFrom(
-          backgroundColor: filled ? colorScheme.primary : colorScheme.secondaryContainerIfDark,
-          foregroundColor: filled ? colorScheme.onPrimary : colorScheme.onSecondaryContainerIfDark,
+          elevation: 0,
+          backgroundColor: filled ? colorScheme.primary : colorScheme.secondaryContainer,
+          foregroundColor: filled ? colorScheme.onPrimary : colorScheme.onSecondaryContainer,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(16),
           ),
-          padding: const EdgeInsets.only(left: 2, right: 2, top: 10, bottom: 8),
+          padding: const EdgeInsets.all(10),
         ),
         onPressed: onTap,
         child: Column(
-          mainAxisSize: MainAxisSize.max,
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(icon),
+            Icon(icon, size: 28),
+            const SizedBox(height: 8),
             FittedBox(
               alignment: Alignment.bottomCenter,
               child: Text(label, maxLines: 1),

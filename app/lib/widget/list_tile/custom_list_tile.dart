@@ -21,7 +21,7 @@ class CustomListTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const borderRadius = BorderRadius.all(Radius.circular(10));
+    const borderRadius = BorderRadius.all(Radius.circular(18));
     const shape = RoundedRectangleBorder(borderRadius: borderRadius);
     return Card(
       margin: EdgeInsets.zero,

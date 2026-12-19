@@ -18,14 +18,15 @@ import 'package:localsend_app/widget/tv_side_menu_focus.dart';
 import 'package:refena_flutter/refena_flutter.dart';
 
 enum HomeTab {
-  receive(Icons.wifi),
-  send(Icons.send),
-  settings(Icons.settings)
+  receive(Icons.wifi, Icons.wifi),
+  send(Icons.send_outlined, Icons.send),
+  settings(Icons.settings_outlined, Icons.settings)
   ;
 
-  const HomeTab(this.icon);
+  const HomeTab(this.icon, this.selectedIcon);
 
   final IconData icon;
+  final IconData selectedIcon;
 
   String get label {
     switch (this) {
@@ -176,7 +177,11 @@ class _HomePageState extends State<HomePage> with Refena {
                     selectedIndex: vm.currentTab.index,
                     onDestinationSelected: (index) => vm.changeTab(HomeTab.values[index]),
                     destinations: HomeTab.values.map((tab) {
-                      return NavigationDestination(icon: Icon(tab.icon), label: tab.label);
+                      return NavigationDestination(
+                        icon: Icon(tab.icon),
+                        selectedIcon: Icon(tab.selectedIcon),
+                        label: tab.label,
+                      );
                     }).toList(),
                   )
                 : null,

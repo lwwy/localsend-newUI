@@ -32,7 +32,12 @@ class DeviceListTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final badgeColor = Color.lerp(Theme.of(context).colorScheme.secondaryContainer, Colors.white, 0.3)!;
     return CustomListTile(
-      icon: Icon(device.deviceType.icon, size: 46),
+      icon: CircleAvatar(
+        radius: 24,
+        backgroundColor: Theme.of(context).colorScheme.primaryContainer,
+        foregroundColor: Theme.of(context).colorScheme.onPrimaryContainer,
+        child: Icon(device.deviceType.icon),
+      ),
       title: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
