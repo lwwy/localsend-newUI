@@ -51,6 +51,7 @@ android {
     }
 
     def hasReleaseKeystore = rootProject.file('key.properties').exists()
+    def isOptimizedTestBuild = project.findProperty('localsendTestBuild')?.toString() == 'true'
 
     signingConfigs {
         release {
@@ -69,10 +70,8 @@ android {
 
     buildTypes {
         release {
-            if (hasReleaseKeystore) {
-                signingConfig signingConfigs.release
-            } else {
-                signingConfig signingConfigs.debug
+            signingConfig hasReleaseKeystore ? signingConfigs.release : signingConfigs.debug
+            if (isOptimizedTestBuild || !hasReleaseKeystore) {
                 applicationIdSuffix ".debug"
             }
             minifyEnabled true

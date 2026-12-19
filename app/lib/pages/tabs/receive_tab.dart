@@ -73,22 +73,7 @@ class _ReceiveTabState extends State<ReceiveTab> {
                 style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold),
               ),
             ),
-            if (!_showAdvanced)
-              AnimatedOpacity(
-                opacity: _showHistoryButton ? 1 : 0,
-                duration: const Duration(milliseconds: 200),
-                child: CustomIconButton(
-                  onPressed: () async {
-                    await context.push(() => const ReceiveHistoryPage());
-                  },
-                  child: const Icon(Icons.history),
-                ),
-              ),
-            CustomIconButton(
-              key: const ValueKey('info-btn'),
-              onPressed: _toggleAdvanced,
-              child: Icon(_showAdvanced ? Icons.info : Icons.info_outline),
-            ),
+
           ],
         ),
         if (!_showAdvanced)
@@ -195,6 +180,33 @@ class _ReceiveTabState extends State<ReceiveTab> {
           serverState: serverState,
           localIps: localIps,
           showAdvanced: _showAdvanced,
+        ),
+        Align(
+          alignment: Alignment.topRight,
+          child: Padding(
+            padding: const EdgeInsets.only(top: 24, right: 16),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (!_showAdvanced)
+                  AnimatedOpacity(
+                    opacity: _showHistoryButton ? 1 : 0,
+                    duration: const Duration(milliseconds: 200),
+                    child: CustomIconButton(
+                      onPressed: () async {
+                        await context.push(() => const ReceiveHistoryPage());
+                      },
+                      child: const Icon(Icons.history),
+                    ),
+                  ),
+                CustomIconButton(
+                  key: const ValueKey('info-btn'),
+                  onPressed: _toggleAdvanced,
+                  child: Icon(_showAdvanced ? Icons.info : Icons.info_outline),
+                ),
+              ],
+            ),
+          ),
         ),
       ],
     );

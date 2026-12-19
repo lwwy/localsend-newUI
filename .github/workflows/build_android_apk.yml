@@ -48,6 +48,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
 
       - name: Remove proprietary dependencies
         run: sh support/scripts/remove_proprietary_dependencies.sh
@@ -57,19 +59,47 @@ jobs:
           mkdir -p $APK_BUILD_DIR
           cp -r . $APK_BUILD_DIR
 
+      - name: Check signing secrets
+        if: inputs.build_type != 'debug'
+        env:
+          KEY_PROPERTIES: ${{ secrets.ANDROID_KEY_PROPERTIES }}
+          KEY_STORE: ${{ secrets.ANDROID_KEY_STORE }}
+        run: |
+          if [ -z "$KEY_PROPERTIES" ] || [ -z "$KEY_STORE" ]; then
+            echo "::error::Configure ANDROID_KEY_PROPERTIES and ANDROID_KEY_STORE for optimized/release builds."
+            exit 1
+          fi
+
+      - name: Calculate package version
+        id: package_version
+        working-directory: ${{ env.APK_BUILD_DIR }}
+        run: |
+          BASE_VERSION=$(sed -n 's/^version: \([0-9]*\.[0-9]*\.[0-9]*\).*/\1/p' app/pubspec.yaml)
+          if [ "${{ inputs.build_type }}" = "release" ]; then
+            VERSION_NAME="$BASE_VERSION"
+          else
+            COMMIT_COUNT=$(git rev-list --count HEAD)
+            VERSION_NAME="${BASE_VERSION}+${COMMIT_COUNT}"
+            sed -i "s/^version: .*/version: ${VERSION_NAME}/" app/pubspec.yaml
+          fi
+          echo "version_name=$VERSION_NAME" >> $GITHUB_OUTPUT
+
       - name: Decode key.properties file
-        if: inputs.build_type == 'release'
+        if: inputs.build_type != 'debug'
         working-directory: ${{ env.APK_BUILD_DIR }}
         env:
           ENCODED_STRING: ${{ secrets.ANDROID_KEY_PROPERTIES }}
-        run: echo $ENCODED_STRING | base64 -di > app/android/key.properties
+        run: |
+          echo "$ENCODED_STRING" | base64 -di > app/android/key.properties
+          sed -i '/^storeFile=/d' app/android/key.properties
+          printf '\nstoreFile=%s\n' "$APK_BUILD_DIR/secrets/android-keystore.jks" >> app/android/key.properties
 
       - name: Decode android-keystore.jks file
-        if: inputs.build_type == 'release'
+        if: inputs.build_type != 'debug'
         working-directory: ${{ env.APK_BUILD_DIR }}
         env:
           ENCODED_STRING: ${{ secrets.ANDROID_KEY_STORE }}
-        run: mkdir secrets && echo $ENCODED_STRING | base64 -di > secrets/android-keystore.jks
+        run: mkdir -p secrets && echo "$ENCODED_STRING" | base64 -di > secrets/android-keystore.jks
 
       - name: Set up JDK 21
         uses: actions/setup-java@v5
@@ -97,15 +127,27 @@ jobs:
 
       - name: Build APK
         working-directory: ${{ env.APK_BUILD_DIR }}/app
+        env:
+          ORG_GRADLE_PROJECT_localsendTestBuild: ${{ inputs.build_type == 'optimized' && 'true' || 'false' }}
         run: flutter build apk --${{ env.APK_BUILD_TYPE }} --target-platform android-arm64 --split-per-abi
 
+      - name: Rename APK with package version
+        id: rename_apk
+        working-directory: ${{ env.APK_BUILD_DIR }}/app/build/app/outputs/flutter-apk
+        env:
+          VERSION_NAME: ${{ steps.package_version.outputs.version_name }}
+        run: |
+          APK_NAME="LocalSend-${VERSION_NAME}-android-arm64v8a-${{ inputs.build_type }}.apk"
+          mv "app-arm64-v8a-${{ env.APK_BUILD_TYPE }}.apk" "$APK_NAME"
+          echo "apk_name=$APK_NAME" >> $GITHUB_OUTPUT
+
       - name: Show APK size
-        working-directory: ${{ env.APK_BUILD_DIR }}/app
-        run: ls -lh build/app/outputs/flutter-apk/app-arm64-v8a-${{ env.APK_BUILD_TYPE }}.apk
+        working-directory: ${{ env.APK_BUILD_DIR }}/app/build/app/outputs/flutter-apk
+        run: ls -lh "${{ steps.rename_apk.outputs.apk_name }}"
 
       - name: Upload APK
         uses: actions/upload-artifact@v6
         with:
           name: apk-result
-          path: ${{ env.APK_BUILD_DIR }}/app/build/app/outputs/flutter-apk/app-arm64-v8a-${{ env.APK_BUILD_TYPE }}.apk
+          path: ${{ env.APK_BUILD_DIR }}/app/build/app/outputs/flutter-apk/${{ steps.rename_apk.outputs.apk_name }}
           if-no-files-found: error
