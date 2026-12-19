@@ -22,17 +22,16 @@ class SettingsTab extends StatelessWidget {
       builder: (context, vm) {
         final ref = context.ref;
         return ResponsiveListView(
-          padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 40),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
           children: [
             Padding(
-              padding: const EdgeInsets.only(left: 8),
+              padding: const EdgeInsets.only(left: 8, bottom: 20),
               child: Text(
                 t.settingsTab.title,
                 style: Theme.of(context).textTheme.titleLarge,
                 textAlign: TextAlign.center,
               ),
             ),
-            const SizedBox(height: 30),
             ButtonEntry(
               label: t.settingsTab.receive.title,
               buttonLabel: '',
@@ -57,9 +56,9 @@ class SettingsTab extends StatelessWidget {
                 transition: RouterinoTransition.cupertino,
               ),
             ),
-            const SizedBox(height: 20),
-            const LocalSendLogo(withText: true),
-            const SizedBox(height: 5),
+            const SizedBox(height: 32),
+            const LocalSendLogo(withText: true, size: 88, textSize: 24, spacing: 8),
+            const SizedBox(height: 8),
             ref
                 .watch(versionProvider)
                 .maybeWhen(
@@ -94,7 +93,7 @@ class SettingsTab extends StatelessWidget {
                 ),
               ),
             ),
-            const SizedBox(height: 80),
+            const SizedBox(height: 40),
           ],
         );
       },

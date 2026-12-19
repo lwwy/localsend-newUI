@@ -3,7 +3,7 @@ import 'package:localsend_app/gen/strings.g.dart';
 import 'package:localsend_app/model/persistence/color_mode.dart';
 import 'package:localsend_app/widget/tv_focus_ring.dart';
 
-const double _settingsEntrySpacing = 24;
+const double _settingsEntryVerticalPadding = 12;
 
 /// Shared, flat settings row widgets used by the settings tab and its sub-pages.
 ///
@@ -34,7 +34,7 @@ class SettingsEntry extends StatelessWidget {
     );
 
     return Padding(
-      padding: const EdgeInsets.only(bottom: _settingsEntrySpacing),
+      padding: const EdgeInsets.symmetric(vertical: _settingsEntryVerticalPadding),
       child: Row(
         children: [
           Expanded(
@@ -49,7 +49,7 @@ class SettingsEntry extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(width: 10),
+          const SizedBox(width: 16),
           SizedBox(
             width: 150,
             child: child,
