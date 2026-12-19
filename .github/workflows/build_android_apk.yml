@@ -79,8 +79,8 @@ jobs:
             VERSION_NAME="$BASE_VERSION"
           else
             COMMIT_COUNT=$(git rev-list --count HEAD)
-            VERSION_NAME="${BASE_VERSION}+${COMMIT_COUNT}"
-            sed -i "s/^version: .*/version: ${VERSION_NAME}/" app/pubspec.yaml
+            VERSION_NAME="${BASE_VERSION}-${COMMIT_COUNT}"
+            sed -i "s/^version: .*/version: ${VERSION_NAME}+${COMMIT_COUNT}/" app/pubspec.yaml
           fi
           echo "version_name=$VERSION_NAME" >> $GITHUB_OUTPUT
 
