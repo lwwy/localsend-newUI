@@ -38,7 +38,7 @@ class SettingsTab extends StatelessWidget {
               buttonLabel: '',
               onTap: () => context.push(
                 () => const ReceiveSettingsPage(),
-                transition: RouterinoTransition.fade(const Duration(milliseconds: 180)),
+                transition: RouterinoTransition.fade(duration: const Duration(milliseconds: 180)),
               ),
             ),
             ButtonEntry(
@@ -46,7 +46,7 @@ class SettingsTab extends StatelessWidget {
               buttonLabel: '',
               onTap: () => context.push(
                 () => const SendSettingsPage(),
-                transition: RouterinoTransition.fade(const Duration(milliseconds: 180)),
+                transition: RouterinoTransition.fade(duration: const Duration(milliseconds: 180)),
               ),
             ),
             ButtonEntry(
@@ -54,7 +54,7 @@ class SettingsTab extends StatelessWidget {
               buttonLabel: '',
               onTap: () => context.push(
                 () => const NetworkSettingsPage(),
-                transition: RouterinoTransition.fade(const Duration(milliseconds: 180)),
+                transition: RouterinoTransition.fade(duration: const Duration(milliseconds: 180)),
               ),
             ),
             const SizedBox(height: 20),
