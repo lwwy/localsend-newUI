@@ -2,9 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:localsend_app/config/theme.dart';
 import 'package:localsend_app/gen/strings.g.dart';
-import 'package:localsend_app/pages/about/about_page.dart';
 import 'package:localsend_app/pages/changelog_page.dart';
-import 'package:localsend_app/pages/donation/donation_page.dart';
 import 'package:localsend_app/pages/settings/network_interfaces_page.dart';
 import 'package:localsend_app/pages/tabs/settings_tab_controller.dart';
 import 'package:localsend_app/provider/network/server/server_provider.dart';
@@ -32,14 +30,12 @@ import 'package:localsend_isolates/constants.dart';
 import 'package:localsend_isolates/model/device.dart';
 import 'package:refena_flutter/refena_flutter.dart';
 import 'package:routerino/routerino.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 enum SettingsDetailType {
   general(Icons.tune),
   receive(Icons.download_outlined),
   send(Icons.upload_outlined),
-  network(Icons.lan_outlined),
-  other(Icons.more_horiz);
+  network(Icons.lan_outlined);
 
   const SettingsDetailType(this.icon);
 
@@ -51,7 +47,6 @@ enum SettingsDetailType {
       SettingsDetailType.receive => t.settingsTab.receive.title,
       SettingsDetailType.send => t.settingsTab.send.title,
       SettingsDetailType.network => t.settingsTab.network.title,
-      SettingsDetailType.other => t.settingsTab.other.title,
     };
   }
 }
@@ -101,7 +96,7 @@ class SettingsTab extends StatelessWidget {
                 ),
               );
             }),
-            const SizedBox(height: 32),
+            const SizedBox(height: 8),
             const LocalSendLogo(withText: false, size: 72),
             const SizedBox(height: 8),
             Text(
@@ -602,46 +597,6 @@ class SettingsDetailPage extends StatelessWidget {
                     ),
                   ),
                 ),
-              ],
-            ),
-            if (type == SettingsDetailType.other) _SettingsSection(
-              padding: const EdgeInsets.only(bottom: 0),
-              children: [
-                _ButtonEntry(
-                  label: t.aboutPage.title,
-                  buttonLabel: t.general.open,
-                  onTap: () async {
-                    await context.push(() => const AboutPage());
-                  },
-                ),
-                _ButtonEntry(
-                  label: t.settingsTab.other.support,
-                  buttonLabel: t.settingsTab.other.donate,
-                  onTap: () async {
-                    await context.push(() => const DonationPage());
-                  },
-                ),
-                _ButtonEntry(
-                  label: t.settingsTab.other.privacyPolicy,
-                  buttonLabel: t.general.open,
-                  onTap: () async {
-                    await launchUrl(
-                      Uri.parse('https://localsend.org/privacy'),
-                      mode: LaunchMode.externalApplication,
-                    );
-                  },
-                ),
-                if (checkPlatform([TargetPlatform.iOS, TargetPlatform.macOS]))
-                  _ButtonEntry(
-                    label: t.settingsTab.other.termsOfUse,
-                    buttonLabel: t.general.open,
-                    onTap: () async {
-                      await launchUrl(
-                        Uri.parse('https://www.apple.com/legal/internet-services/itunes/dev/stdeula/'),
-                        mode: LaunchMode.externalApplication,
-                      );
-                    },
-                  ),
               ],
             ),
             const SizedBox(height: 24),
