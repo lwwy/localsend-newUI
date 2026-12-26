@@ -625,7 +625,7 @@ class _SettingsEntry extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(label, style: const TextStyle(fontWeight: FontWeight.w500)),
+                Text(label, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w500)),
                 if (description != null)
                   Padding(
                     padding: const EdgeInsets.only(top: 4),
@@ -669,6 +669,7 @@ class _BooleanEntry extends StatelessWidget {
     final toggle = Switch(
       value: value,
       onChanged: onChanged,
+      materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
       activeTrackColor: theme.colorScheme.primary,
       activeThumbColor: theme.colorScheme.onPrimary,
       inactiveThumbColor: theme.colorScheme.outline,
@@ -682,7 +683,11 @@ class _BooleanEntry extends StatelessWidget {
         controlWidth: 56,
         child: Align(
           alignment: Alignment.centerRight,
-          child: toggle,
+          child: Transform.scale(
+            scale: 0.85,
+            alignment: Alignment.centerRight,
+            child: toggle,
+          ),
         ),
       );
     }
