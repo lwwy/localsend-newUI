@@ -2,7 +2,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:localsend_app/config/theme.dart';
 import 'package:localsend_app/gen/strings.g.dart';
-import 'package:localsend_app/model/persistence/color_mode.dart';
 import 'package:localsend_app/pages/about/about_page.dart';
 import 'package:localsend_app/pages/changelog_page.dart';
 import 'package:localsend_app/pages/donation/donation_page.dart';
@@ -174,37 +173,9 @@ class SettingsDetailPage extends StatelessWidget {
           children: [
             if (type == SettingsDetailType.general) _SettingsSection(
               children: [
-                _SettingsEntry(
-                  label: t.settingsTab.general.brightness,
-                  child: CustomDropdownButton<ThemeMode>(
-                    value: vm.settings.theme,
-                    items: vm.themeModes.map((theme) {
-                      return DropdownMenuItem(
-                        value: theme,
-                        alignment: Alignment.center,
-                        child: Text(theme.humanName),
-                      );
-                    }).toList(),
-                    onChanged: (theme) => vm.onChangeTheme(context, theme),
-                  ),
-                ),
-                _SettingsEntry(
-                  label: t.settingsTab.general.color,
-                  child: CustomDropdownButton<ColorMode>(
-                    value: vm.settings.colorMode,
-                    items: vm.colorModes.map((colorMode) {
-                      return DropdownMenuItem(
-                        value: colorMode,
-                        alignment: Alignment.center,
-                        child: Text(colorMode.humanName, overflow: TextOverflow.ellipsis),
-                      );
-                    }).toList(),
-                    onChanged: (colorMode) => vm.onChangeColorMode(context, colorMode),
-                  ),
-                ),
-                _ButtonEntry(
+                _ChevronEntry(
                   label: t.settingsTab.general.language,
-                  buttonLabel: vm.settings.locale?.getLocaleName() ?? t.settingsTab.general.languageOptions.system,
+                  value: vm.settings.locale?.getLocaleName() ?? t.settingsTab.general.languageOptions.system,
                   onTap: () => vm.onTapLanguage(context),
                 ),
                 if (checkPlatformIsDesktop()) ...[
@@ -343,53 +314,26 @@ class SettingsDetailPage extends StatelessWidget {
                   },
                 ),
                 if (checkPlatformWithFileSystem())
-                  _SettingsEntry(
+                  _ChevronEntry(
                     label: t.settingsTab.receive.destination,
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.end,
-                      children: [
-                        Flexible(
-                          child: InkWell(
-                            borderRadius: BorderRadius.circular(8),
-                            onTap: () async {
-                              if (vm.settings.destination != null) {
-                                await ref.notifier(settingsProvider).setDestination(null);
-                                if (defaultTargetPlatform == TargetPlatform.macOS) {
-                                  await removeExistingDestinationAccess();
-                                }
-                                return;
-                              }
+                    value: _withoutWrappingParentheses(vm.settings.destination ?? t.settingsTab.receive.downloads),
+                    onTap: () async {
+                      if (vm.settings.destination != null) {
+                        await ref.notifier(settingsProvider).setDestination(null);
+                        if (defaultTargetPlatform == TargetPlatform.macOS) {
+                          await removeExistingDestinationAccess();
+                        }
+                        return;
+                      }
 
-                              final directory = await pickDirectoryPath();
-                              if (directory != null) {
-                                if (defaultTargetPlatform == TargetPlatform.macOS) {
-                                  await persistDestinationFolderAccess(directory);
-                                }
-                                await ref.notifier(settingsProvider).setDestination(directory);
-                              }
-                            },
-                            child: Padding(
-                              padding: const EdgeInsets.only(left: 8, top: 10, bottom: 10),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Flexible(
-                                    child: Text(
-                                      _withoutWrappingParentheses(vm.settings.destination ?? t.settingsTab.receive.downloads),
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: Theme.of(context).textTheme.titleMedium?.copyWith(color: Theme.of(context).colorScheme.primary),
-                                    ),
-                                  ),
-                                  const SizedBox(width: 4),
-                                  Icon(Icons.chevron_right, size: 20, color: Theme.of(context).colorScheme.primary),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
+                      final directory = await pickDirectoryPath();
+                      if (directory != null) {
+                        if (defaultTargetPlatform == TargetPlatform.macOS) {
+                          await persistDestinationFolderAccess(directory);
+                        }
+                        await ref.notifier(settingsProvider).setDestination(directory);
+                      }
+                    },
                   ),
                 if (checkPlatformWithGallery())
                   _BooleanEntry(
@@ -814,6 +758,56 @@ class _BooleanEntry extends StatelessWidget {
   }
 }
 
+/// A settings entry whose value is tappable and ends with a chevron, e.g. language or save directory.
+class _ChevronEntry extends StatelessWidget {
+  final String label;
+  final String value;
+  final VoidCallback onTap;
+
+  const _ChevronEntry({
+    required this.label,
+    required this.value,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final primaryColor = Theme.of(context).colorScheme.primary;
+    return _SettingsEntry(
+      label: label,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.end,
+        children: [
+          Flexible(
+            child: InkWell(
+              borderRadius: BorderRadius.circular(8),
+              onTap: onTap,
+              child: Padding(
+                padding: const EdgeInsets.only(left: 8, top: 10, bottom: 10),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Flexible(
+                      child: Text(
+                        value,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.titleMedium?.copyWith(color: primaryColor),
+                      ),
+                    ),
+                    const SizedBox(width: 4),
+                    Icon(Icons.chevron_right, size: 20, color: primaryColor),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 /// A specialized version of [_SettingsEntry].
 class _ButtonEntry extends StatelessWidget {
   final String label;
@@ -880,29 +874,4 @@ class _SettingsSection extends StatelessWidget {
 /// The default destination name is wrapped in parentheses in the translations, e.g. "(Downloads)".
 String _withoutWrappingParentheses(String label) {
   return label.replaceFirst(RegExp(r'^[(（]\s*'), '').replaceFirst(RegExp(r'\s*[)）]$'), '');
-}
-
-extension on ThemeMode {
-  String get humanName {
-    switch (this) {
-      case ThemeMode.system:
-        return t.settingsTab.general.brightnessOptions.system;
-      case ThemeMode.light:
-        return t.settingsTab.general.brightnessOptions.light;
-      case ThemeMode.dark:
-        return t.settingsTab.general.brightnessOptions.dark;
-    }
-  }
-}
-
-extension on ColorMode {
-  String get humanName {
-    return switch (this) {
-      ColorMode.system => t.settingsTab.general.colorOptions.system,
-      ColorMode.localsend => t.appName,
-      ColorMode.oled => t.settingsTab.general.colorOptions.oled,
-      ColorMode.yaru => 'Yaru',
-      ColorMode.custom => t.settingsTab.general.colorOptions.custom,
-    };
-  }
 }
