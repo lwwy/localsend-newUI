@@ -373,8 +373,6 @@ class SettingsDetailPage extends StatelessWidget {
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  Icon(Icons.folder_outlined, size: 20, color: Theme.of(context).colorScheme.primary),
-                                  const SizedBox(width: 6),
                                   Flexible(
                                     child: Text(
                                       _withoutWrappingParentheses(vm.settings.destination ?? t.settingsTab.receive.downloads),
@@ -383,6 +381,8 @@ class SettingsDetailPage extends StatelessWidget {
                                       style: Theme.of(context).textTheme.titleMedium?.copyWith(color: Theme.of(context).colorScheme.primary),
                                     ),
                                   ),
+                                  const SizedBox(width: 4),
+                                  Icon(Icons.chevron_right, size: 20, color: Theme.of(context).colorScheme.primary),
                                 ],
                               ),
                             ),
