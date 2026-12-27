@@ -7,6 +7,7 @@ import 'package:localsend_app/gen/strings.g.dart';
 import 'package:localsend_app/model/persistence/color_mode.dart';
 import 'package:localsend_app/pages/home_page.dart';
 import 'package:localsend_app/provider/local_ip_provider.dart';
+import 'package:localsend_app/provider/network/scan_facade.dart';
 import 'package:localsend_app/provider/network/server/server_provider.dart';
 import 'package:localsend_app/provider/settings_provider.dart';
 import 'package:localsend_app/provider/tv_provider.dart';
@@ -74,10 +75,14 @@ class LocalSendApp extends StatelessWidget {
                   // The OS may have invalidated the sockets of the suspended app without any error ever reaching the accept loop.
                   // ignore: discarded_futures
                   ref.notifier(serverProvider).ensureRunning();
-                }
-                if (checkPlatform([TargetPlatform.iOS])) {
-                  // The multicast sockets die the same silent way but cannot be probed, so always rebind them.
+
+                  // Multicast sockets die the same silent way on mobile and cannot be probed, so always rebind them.
+                  // Without this, no device is discovered after standby until the app is cold started.
                   ref.redux(parentIsolateProvider).dispatch(IsolateDiscoveryRestartAction());
+
+                  // Announce again so nearby devices show up without a manual refresh.
+                  // ignore: discarded_futures
+                  ref.global.dispatchAsync(StartSmartScan());
                 }
                 break;
               case AppLifecycleState.detached:

@@ -6,7 +6,6 @@ import 'package:localsend_app/model/send_mode.dart';
 import 'package:localsend_app/pages/device_details_page.dart';
 import 'package:localsend_app/pages/selected_files_page.dart';
 import 'package:localsend_app/pages/tabs/send_tab_vm.dart';
-import 'package:localsend_app/pages/troubleshoot_page.dart';
 import 'package:localsend_app/provider/animation_provider.dart';
 import 'package:localsend_app/provider/file_transfer_provider.dart';
 import 'package:localsend_app/provider/network/nearby_devices_provider.dart';
@@ -245,16 +244,6 @@ class SendTab extends StatelessWidget {
                 ),
               );
             }),
-            const SizedBox(height: 10),
-            Center(
-              child: TextButton.icon(
-                onPressed: () async {
-                  await context.push(() => const TroubleshootPage());
-                },
-                icon: const Icon(Icons.help_outline),
-                label: Text(t.troubleshootPage.title),
-              ),
-            ),
             const SizedBox(height: 50),
           ],
         );
