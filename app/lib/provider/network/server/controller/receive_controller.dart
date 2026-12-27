@@ -5,7 +5,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:localsend_app/model/state/server/receive_session_state.dart';
 import 'package:localsend_app/model/state/server/receiving_file.dart';
-import 'package:localsend_app/pages/home_page.dart';
 import 'package:localsend_app/pages/progress_page.dart';
 import 'package:localsend_app/pages/receive_page.dart';
 import 'package:localsend_app/provider/app_arguments_provider.dart';
@@ -24,7 +23,6 @@ import 'package:localsend_app/provider/settings_provider.dart';
 import 'package:localsend_app/util/native/directories.dart';
 import 'package:localsend_app/util/native/platform_check.dart';
 import 'package:localsend_app/util/native/tray_helper.dart';
-import 'package:localsend_app/widget/dialogs/open_file_dialog.dart';
 import 'package:localsend_isolates/isolate.dart';
 import 'package:localsend_isolates/model/device.dart';
 import 'package:localsend_isolates/model/file_status.dart';
@@ -410,39 +408,8 @@ class ReceiveController {
           ),
         ),
       );
-      final settings = server.ref.read(settingsProvider);
-      // Only auto-close fully successful sessions: a failed file may still be
-      // retried by the sender (e.g. after a checksum mismatch), which requires
-      // the session to stay open.
-      bool quickSave = settings.quickSave && !hasError && server.getState().session?.isMessageRequest != true;
-      final quickSaveFromFavorites = settings.quickSaveFromFavorites && !hasError && server.getState().session?.isMessageRequest != true;
-      if (quickSaveFromFavorites && session.sender.fingerprint.isNotEmpty) {
-        final bool isFavorite = server.ref.read(favoritesProvider).any((e) => e.fingerprint == session.sender.fingerprint);
-        if (isFavorite) {
-          quickSave = true;
-        }
-      }
-      if (quickSave) {
-        // close the session **after** the response has been sent
-        Future.delayed(Duration.zero, () {
-          closeSession();
-          _logger.info('Closing session');
-
-          // ignore: use_build_context_synchronously, discarded_futures
-          Routerino.context.pushRootImmediately(() => const HomePage(initialTab: HomeTab.receive, appStart: false));
-
-          // open the dialog to open file instantly
-          if (filePath != null && filePath.isNotEmpty) {
-            // ignore: discarded_futures
-            OpenFileDialog.open(
-              Routerino.context, // ignore: use_build_context_synchronously
-              filePath: filePath,
-              fileType: fileType,
-              openGallery: event.savedToGallery,
-            );
-          }
-        });
-      }
+      // Keep the session open after a quick save so the progress page shows the result.
+      // The user closes it with "Done", or the auto-finish countdown closes it.
       _logger.info('Received all files.');
     }
   }
